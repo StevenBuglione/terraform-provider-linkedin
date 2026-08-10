@@ -1,0 +1,11 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+.terraform.lock.hcl
+terraform-provider-linkedin
+terraform-provider-linkedin.exe
+dist/
+.bin/
+coverage.out
+

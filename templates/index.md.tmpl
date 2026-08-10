@@ -1,0 +1,28 @@
+---
+page_title: "LinkedIn Provider"
+description: |-
+  Configure the experimental Terraform provider for supported LinkedIn APIs and optional browser-backed MCP capabilities.
+---
+
+# LinkedIn Provider
+
+The provider manages text posts through LinkedIn's supported API, reads the authenticated member through OpenID Connect, and optionally connects to a separately running browser-backed LinkedIn MCP server for broader read and action capabilities.
+
+It cannot edit member profile fields because LinkedIn does not expose supported public profile-editing endpoints.
+
+## Example Usage
+
+{{ tffile "examples/provider/provider.tf" }}
+
+## Authentication
+
+Prefer environment variables so credentials do not appear in configuration:
+
+- `LINKEDIN_ACCESS_TOKEN` for supported API calls
+- `LINKEDIN_MCP_ENDPOINT` for browser-backed reads and actions
+- `LINKEDIN_MCP_BEARER_TOKEN` only when an authenticated reverse proxy protects the MCP endpoint
+
+See the [Authentication guide](guides/authentication.md) for setup and scope details.
+
+{{ .SchemaMarkdown | trimspace }}
+
