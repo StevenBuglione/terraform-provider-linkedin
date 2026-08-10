@@ -131,6 +131,7 @@ func (r *profileConfigurationResource) Delete(_ context.Context, _ resource.Dele
 func (r *profileConfigurationResource) apply(ctx context.Context, state *profileConfigurationResourceModel, diagnostics interface {
 	AddError(string, string)
 }) {
+	prepareProfileApplyState(state)
 	if r.client == nil || r.client.MCP == nil {
 		diagnostics.AddError("LinkedIn MCP client is not configured", "Configure mcp_endpoint before applying linkedin_profile_configuration.")
 		return
@@ -170,6 +171,18 @@ func (r *profileConfigurationResource) apply(ctx context.Context, state *profile
 			detail.WriteString("The MCP server reported status " + update.Status)
 		}
 		diagnostics.AddError("LinkedIn profile update was only partially applied", detail.String()+"\n\nThe operation is idempotent. Fix the reported field and apply again; fields already updated will be skipped.")
+	}
+}
+
+func prepareProfileApplyState(state *profileConfigurationResourceModel) {
+	if state.ID.IsUnknown() {
+		state.ID = types.StringValue("linkedin://profile/me")
+	}
+	if state.LastAppliedJSON.IsUnknown() {
+		state.LastAppliedJSON = types.StringNull()
+	}
+	if state.ObservedJSON.IsUnknown() {
+		state.ObservedJSON = types.StringNull()
 	}
 }
 
