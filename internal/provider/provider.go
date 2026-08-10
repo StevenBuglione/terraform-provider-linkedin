@@ -59,7 +59,7 @@ func (p *LinkedInProvider) Metadata(_ context.Context, _ provider.MetadataReques
 
 func (p *LinkedInProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *provider.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "Manage supported LinkedIn posts through the official API and read or invoke browser-backed capabilities through a separately running LinkedIn MCP server. Profile editing is not available in LinkedIn's supported public API.",
+		Description: "Manage supported LinkedIn posts through the official API and read or reconcile an authenticated member profile through a separately running LinkedIn MCP server. Browser-backed profile editing is not part of LinkedIn's supported public API.",
 		Attributes: map[string]schema.Attribute{
 			"access_token": schema.StringAttribute{
 				Description: "LinkedIn OAuth 2.0 member access token. May also be set with LINKEDIN_ACCESS_TOKEN. Keep tokens out of configuration files.",
@@ -78,7 +78,7 @@ func (p *LinkedInProvider) Schema(_ context.Context, _ provider.SchemaRequest, r
 				},
 			},
 			"mcp_endpoint": schema.StringAttribute{
-				Description: "Streamable HTTP endpoint for stickerdaniel/linkedin-mcp-server, for example http://127.0.0.1:8080/mcp. May also be set with LINKEDIN_MCP_ENDPOINT.",
+				Description: "Streamable HTTP endpoint for a compatible LinkedIn MCP server, for example http://127.0.0.1:8080/mcp. Profile resources require the update_my_profile tool. May also be set with LINKEDIN_MCP_ENDPOINT.",
 				Optional:    true,
 			},
 			"mcp_bearer_token": schema.StringAttribute{
@@ -161,7 +161,10 @@ func (p *LinkedInProvider) Configure(ctx context.Context, req provider.Configure
 }
 
 func (p *LinkedInProvider) Resources(_ context.Context) []func() resource.Resource {
-	return []func() resource.Resource{NewPostResource}
+	return []func() resource.Resource{
+		NewPostResource,
+		NewProfileConfigurationResource,
+	}
 }
 
 func (p *LinkedInProvider) DataSources(_ context.Context) []func() datasource.DataSource {

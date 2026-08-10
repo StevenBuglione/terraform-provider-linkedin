@@ -5,6 +5,7 @@ An experimental Terraform provider for the parts of LinkedIn that can be automat
 - manage text posts through LinkedIn's supported Posts API
 - read the authenticated member identity through OpenID Connect
 - read profiles, companies, jobs, searches, feeds, and conversations through a separately running [LinkedIn MCP server](https://github.com/stickerdaniel/linkedin-mcp-server)
+- reconcile an explicitly managed subset of your own profile through the signed-in browser forms exposed by the [profile-management fork](https://github.com/StevenBuglione/linkedin-mcp-server)
 - invoke explicit Terraform actions for connection requests and messages
 
 > [!IMPORTANT]
@@ -12,19 +13,17 @@ An experimental Terraform provider for the parts of LinkedIn that can be automat
 
 ## Honest capability boundary
 
-LinkedIn does **not** provide a supported public API for editing a member's profile, work history, skills, or education. The linked MCP project does not unlock that API; it controls a logged-in browser and reads the web interface.
-
-This provider therefore does not claim profile CRUD that LinkedIn does not expose:
+LinkedIn does **not** provide a supported public API for editing a member's profile, work history, skills, or education. Profile management uses a logged-in browser and the same edit forms a member uses. It is explicitly described as browser-backed reconciliation rather than official API CRUD:
 
 | Surface | Provider feature | Access path |
 |---|---|---|
 | Member identity | `data.linkedin_me` | Supported `/v2/userinfo` API |
 | Text posts | `linkedin_post` | Supported `/rest/posts` API |
 | Own/visible profile | `data.linkedin_profile` | Browser-backed MCP |
+| Own profile configuration | `linkedin_profile_configuration` | Browser-backed MCP edit forms |
 | Other read-only MCP tools | `data.linkedin_mcp_data` | Browser-backed MCP, allowlisted |
 | Send message | `linkedin_send_message` action | Browser-backed MCP |
 | Connect with a person | `linkedin_connect_with_person` action | Browser-backed MCP |
-| Edit member profile fields | Not implemented | No supported LinkedIn API or upstream MCP tool |
 
 Browser automation is brittle and may be subject to LinkedIn's terms, account controls, rate limits, and UI changes. Review those constraints before enabling the MCP path. Keep its HTTP endpoint on loopback unless you put authenticated TLS infrastructure in front of it.
 
@@ -54,8 +53,8 @@ LinkedIn access tokens are normally short-lived. Programmatic refresh tokens are
 The MCP server keeps its own persistent browser profile. Login once in a visible browser, then start its Streamable HTTP transport on loopback:
 
 ```powershell
-uvx mcp-server-linkedin@latest --login
-uvx mcp-server-linkedin@latest --transport streamable-http --host 127.0.0.1 --port 8080 --path /mcp
+uvx --from git+https://github.com/StevenBuglione/linkedin-mcp-server mcp-server-linkedin --login
+uvx --from git+https://github.com/StevenBuglione/linkedin-mcp-server mcp-server-linkedin --transport streamable-http --host 127.0.0.1 --port 8080 --path /mcp
 $env:LINKEDIN_MCP_ENDPOINT = "http://127.0.0.1:8080/mcp"
 ```
 
@@ -84,6 +83,15 @@ data "linkedin_me" "current" {}
 
 data "linkedin_profile" "current" {
   sections = ["experience", "skills", "education"]
+}
+
+resource "linkedin_profile_configuration" "current" {
+  profile_json = jsonencode({
+    schema_version = 1
+    headline       = "Software Engineer | Developer Infrastructure"
+    about          = "I build developer infrastructure and platform systems."
+    notify_network = false
+  })
 }
 
 resource "linkedin_post" "announcement" {

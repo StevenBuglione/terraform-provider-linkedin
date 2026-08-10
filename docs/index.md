@@ -51,6 +51,6 @@ See the [Authentication guide](guides/authentication.md) for setup and scope det
 - `api_base_url` (String) LinkedIn API base URL. May also be set with LINKEDIN_API_BASE_URL. Defaults to https://api.linkedin.com; override only for testing or an approved proxy.
 - `api_version` (String) LinkedIn Marketing API version header in YYYYMM format. May also be set with LINKEDIN_API_VERSION. Defaults to 202607.
 - `mcp_bearer_token` (String, Sensitive) Optional bearer token used with an authenticated reverse proxy in front of the MCP endpoint. May also be set with LINKEDIN_MCP_BEARER_TOKEN.
-- `mcp_endpoint` (String) Streamable HTTP endpoint for stickerdaniel/linkedin-mcp-server, for example http://127.0.0.1:8080/mcp. May also be set with LINKEDIN_MCP_ENDPOINT.
+- `mcp_endpoint` (String) Streamable HTTP endpoint for a compatible LinkedIn MCP server, for example http://127.0.0.1:8080/mcp. Profile resources require the update_my_profile tool. May also be set with LINKEDIN_MCP_ENDPOINT.
 - `request_timeout_seconds` (Number) Timeout in seconds for LinkedIn API and MCP requests. May also be set with LINKEDIN_REQUEST_TIMEOUT_SECONDS. Defaults to 180 because browser-backed reads can be slow.
 
