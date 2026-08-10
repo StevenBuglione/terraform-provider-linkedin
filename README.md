@@ -30,7 +30,7 @@ Browser automation is brittle and may be subject to LinkedIn's terms, account co
 
 ## Requirements
 
-- Go 1.25.1 or newer to build the provider
+- Go 1.26.5 or newer to build the provider
 - Terraform 1.14 or newer for provider-defined actions
 - A LinkedIn developer application and member access token for `linkedin_me` and `linkedin_post`
 - `uv` and the LinkedIn MCP server only for browser-backed features
